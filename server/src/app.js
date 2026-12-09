@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { timingSafeEqual, createHash } from 'node:crypto';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, sep } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { handleSync, RequestError } from './sync.js';
 
 const MAX_BODY = 2 * 1024 * 1024;
@@ -23,6 +23,8 @@ const digest = (s) => createHash('sha256').update(s).digest();
  *   maxDriftMs?: number, pageSize?: number, now?: () => number, log?: (entry: object) => void }} opts
  */
 export function createApp({ store, token, webDir = null, maxDriftMs = 10 * 60_000, pageSize = 1000, now = Date.now, log = () => {} }) {
+  // Absolute, so the containment check below compares like with like.
+  if (webDir) webDir = resolve(webDir);
   const expected = digest(`Bearer ${token}`);
   const authorized = (req) => timingSafeEqual(digest(req.headers.authorization ?? ''), expected);
 
@@ -49,7 +51,13 @@ export function createApp({ store, token, webDir = null, maxDriftMs = 10 * 60_00
 
   async function serveStatic(req, res, path) {
     if (!webDir) return send(res, 404, { error: 'not found' });
-    const rel = normalize(decodeURIComponent(path)).replace(/^(\.\.(\/|\\|$))+/, '');
+    let decoded;
+    try {
+      decoded = decodeURIComponent(path);
+    } catch {
+      throw new RequestError('malformed URL');
+    }
+    const rel = normalize(decoded).replace(/^(\.\.(\/|\\|$))+/, '');
     let file = join(webDir, rel);
     if (!file.startsWith(webDir + sep) && file !== webDir) return send(res, 404, { error: 'not found' });
     let info = await stat(file).catch(() => null);

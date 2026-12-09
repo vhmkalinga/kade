@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { request } from 'node:http';
 import { MemoryStore, SyncClient, commands, fingerprint, httpTransport, listProducts, productView } from '@kade/core';
@@ -98,8 +98,17 @@ test('serves the app shell with the right caching, and nothing outside it', asyn
     assert.equal((await fetch(`${s.base}/assets/missing.js`)).status, 404);
     assert.equal((await fetch(`${s.base}/..%2fsecret.txt`)).status, 404);
     assert.equal((await fetch(`${s.base}/`, { method: 'HEAD' })).status, 200);
+    assert.equal((await fetch(`${s.base}/%E0%A4%A`)).status, 400);
+    assert.equal(s.logs.filter((e) => e.level === 'error').length, 0);
   } finally {
     await s.close();
+  }
+  // A relative WEB_DIR still serves files.
+  const rel = await serve({ webDir: relative(process.cwd(), webDir) });
+  try {
+    assert.equal((await fetch(`${rel.base}/assets/app-abc123.js`)).status, 200);
+  } finally {
+    await rel.close();
   }
   const bare = await serve({ webDir: null });
   try {
