@@ -1,0 +1,12 @@
+{
+  "name": "@kade/core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Op log, hybrid logical clock, CRDT state and sync client shared by the server and the app",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./src/*.js"
+  },
+  "sideEffects": false
+}

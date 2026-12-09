@@ -1,0 +1,14 @@
+{
+  "name": "@kade/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sync relay: an append-only op log on SQLite",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "dependencies": {
+    "@kade/core": "workspace:*"
+  }
+}

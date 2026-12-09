@@ -1,0 +1,18 @@
+{
+  "name": "kade",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-first inventory and point of sale for small shops, with a custom CRDT sync engine",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@10.12.1",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test --experimental-test-coverage --test-coverage-include='packages/core/src/**' --test-coverage-include='server/src/**' --test-coverage-exclude='server/src/server.js' --test-coverage-lines=90 --test-coverage-branches=80 'packages/core/test/*.test.js' 'server/test/*.test.js'",
+    "dev:server": "SYNC_TOKEN=dev-token-change-me-0000 PRINT_PAIRING_LINK=1 DB_PATH=data/dev.db node --disable-warning=ExperimentalWarning --watch server/src/server.js",
+    "dev:web": "pnpm --filter @kade/web dev",
+    "build": "pnpm --filter @kade/web build",
+    "start": "node --disable-warning=ExperimentalWarning server/src/server.js"
+  }
+}
